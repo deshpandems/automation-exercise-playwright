@@ -17,7 +17,13 @@ export class ProductsPage {
 
   async search(term) {
     await this.searchInput.fill(term);
-    await this.searchInput.press('Enter');
+    await this.searchButton.scrollIntoViewIfNeeded();
+    try {
+      await this.searchButton.click({ timeout: 5000 });
+    } catch {
+      // an ad may be covering the button, so trigger the click directly
+      await this.searchButton.dispatchEvent('click');
+    }
     await this.page.waitForURL(/search=/);
   }
 }

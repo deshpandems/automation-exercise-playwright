@@ -21,7 +21,7 @@ test('searching for a product shows related products', async ({ page }) => {
   await expect(products.productCards.first()).toBeVisible();      // step 8
   const names = await products.productNames.allTextContents();
   expect(names.length).toBeGreaterThan(0);
-  expect(names).toContain(searchTerm);                            // the searched product is listed
+  expect(names).toContain(searchTerm);
   for (const name of names) {
     expect(name.toLowerCase()).toContain(searchTerm.toLowerCase());
   }

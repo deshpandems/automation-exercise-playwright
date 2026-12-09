@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
@@ -7,10 +7,14 @@ export default defineConfig({
   retries: 0,
   reporter: 'html',
   use: {
-    ...devices['Desktop Chrome'],
+    browserName: 'chromium',
+    viewport: null,                                   // use the real window size
+    launchOptions: {
+      args: ['--start-maximized'],                    // open maximized
+      slowMo: Number(process.env.SLOWMO || 0),
+    },
     actionTimeout: 15000,
     navigationTimeout: 30000,
-    launchOptions: { slowMo: Number(process.env.SLOWMO || 0) },
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
     screenshot: 'only-on-failure',

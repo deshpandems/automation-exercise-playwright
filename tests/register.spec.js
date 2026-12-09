@@ -3,8 +3,7 @@ import { HomePage } from '../pages/HomePage';
 import { SignupPage } from '../pages/SignupPage';
 import { AccountInfoPage } from '../pages/AccountInfoPage';
 import { AccountStatusPage } from '../pages/AccountStatusPage';
-import { newUser } from '../Test-data/user.';
-
+import userData from '../test-data/register-user.json';
 test('Register and delete a user', async ({ page }) => {
   await page.route(/googlesyndication|doubleclick|adservice/, route => route.abort());
 
@@ -12,7 +11,10 @@ test('Register and delete a user', async ({ page }) => {
   const signup = new SignupPage(page);
   const accountInfo = new AccountInfoPage(page);
   const status = new AccountStatusPage(page);
-  const user = newUser();
+
+  // newUser is plain JSON data (an object), not a function.
+  // Make the email unique so the site doesn't reject a repeat registration.
+  const user = {...userData,email: `user_${Date.now()}@example.com`};
 
   await home.goto();
   await expect(home.logo).toBeVisible();
