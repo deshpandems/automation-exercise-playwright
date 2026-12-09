@@ -3,7 +3,7 @@ import { HomePage } from '../pages/HomePage';
 import { SignupPage } from '../pages/SignupPage';
 import { AccountInfoPage } from '../pages/AccountInfoPage';
 import { AccountStatusPage } from '../pages/AccountStatusPage';
-import { newUser } from '../test-data/user';
+import { newUser } from '../Test-data/user.';
 
 test('Register and delete a user', async ({ page }) => {
   await page.route(/googlesyndication|doubleclick|adservice/, route => route.abort());
