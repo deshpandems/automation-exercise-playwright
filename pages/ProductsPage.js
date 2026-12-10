@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 export class ProductsPage {
   constructor(page) {
     this.page = page;
@@ -18,15 +20,13 @@ export class ProductsPage {
     await this.firstViewProduct.click();
   }
 
+  // The site's script can attach late, so retry the click until the search really happens
   async search(term) {
-    await this.searchInput.fill(term);
-    await this.searchButton.scrollIntoViewIfNeeded();
-    try {
-      await this.searchButton.click({ timeout: 5000 });
-    } catch {
-      await this.searchButton.dispatchEvent('click');
-    }
-    await this.page.waitForURL(/search=/);
+    await expect(async () => {
+      await this.searchInput.fill(term);
+      await this.searchButton.click();
+      await this.page.waitForURL(/search=/, { timeout: 5000 });
+    }).toPass({ timeout: 30000 });
   }
 
   // Reads the name and price shown on a product card (index starts at 0)
@@ -37,11 +37,14 @@ export class ProductsPage {
     return { name, price };
   }
 
-  // Hover over a product card, then click its "Add to cart" button
+  // Hover over a product card, click "Add to cart", and retry until the popup appears
   async addToCart(index) {
     const card = this.productCards.nth(index);
     await card.scrollIntoViewIfNeeded();
-    await card.hover();
-    await card.locator('xpath=.//div[contains(@class,"product-overlay")]//a[contains(@class,"add-to-cart")]').click();
+    await expect(async () => {
+      await card.hover();
+      await card.locator('xpath=.//div[contains(@class,"product-overlay")]//a[contains(@class,"add-to-cart")]').click();
+      await expect(this.continueShoppingButton).toBeVisible({ timeout: 5000 });
+    }).toPass({ timeout: 30000 });
   }
 }

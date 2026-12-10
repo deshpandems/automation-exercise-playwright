@@ -15,4 +15,14 @@ export class RecommendedItemsPage {
   async scrollToBottom() {
     await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   }
+
+  // Returns only the product's own name, ignoring any extra text inside the same element
+  async getFirstProductName() {
+    return this.firstProductName.evaluate(el => {
+      const textNode = [...el.childNodes].find(
+        n => n.nodeType === Node.TEXT_NODE && n.textContent.trim() !== ''
+      );
+      return (textNode ? textNode.textContent : el.textContent).trim();
+    });
+  }
 }
