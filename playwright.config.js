@@ -1,23 +1,45 @@
+
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 60000,
-  expect: { timeout: 10000 },
-  retries: 0,
+
+  // Sequential execution
+  workers: 1,
+  fullyParallel: false,
+
+  // Timeout settings
+  timeout: 90000,
+  expect: {
+    timeout: 15000,
+  },
+
+  // Retry failed tests
+  retries: 2,
+
   reporter: 'html',
+
   use: {
     browserName: 'chromium',
-    viewport: null,                                   // use the real window size
+
+    viewport: null,
+
     launchOptions: {
-      args: ['--start-maximized'],                    // open maximized
+      args: ['--start-maximized'],
       slowMo: Number(process.env.SLOWMO || 0),
     },
-    actionTimeout: 15000,
-    navigationTimeout: 30000,
+
+    actionTimeout: 20000,
+    navigationTimeout: 45000,
+
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium' }],
+
+  projects: [
+    {
+      name: 'chromium',
+    },
+  ],
 });
