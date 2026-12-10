@@ -8,6 +8,9 @@ export class ProductsPage {
     this.productCards = page.locator('//div[contains(@class,"features_items")]//div[contains(@class,"product-image-wrapper")]');
     this.productNames = page.locator('//div[contains(@class,"features_items")]//div[contains(@class,"productinfo")]/p');
     this.firstViewProduct = page.locator('(//div[contains(@class,"features_items")]//a[contains(text(),"View Product")])[1]');
+    // popup shown after "Add to cart"
+    this.continueShoppingButton = page.locator('//div[@id="cartModal"]//button[contains(@class,"close-modal")]');
+    this.viewCartLink = page.locator('//div[@id="cartModal"]//a[@href="/view_cart"]');
   }
 
   async openFirstProduct() {
@@ -21,9 +24,24 @@ export class ProductsPage {
     try {
       await this.searchButton.click({ timeout: 5000 });
     } catch {
-      // an ad may be covering the button, so trigger the click directly
       await this.searchButton.dispatchEvent('click');
     }
     await this.page.waitForURL(/search=/);
+  }
+
+  // Reads the name and price shown on a product card (index starts at 0)
+  async getProduct(index) {
+    const card = this.productCards.nth(index);
+    const name = (await card.locator('xpath=.//div[contains(@class,"productinfo")]/p').textContent()).trim();
+    const price = (await card.locator('xpath=.//div[contains(@class,"productinfo")]/h2').textContent()).trim();
+    return { name, price };
+  }
+
+  // Hover over a product card, then click its "Add to cart" button
+  async addToCart(index) {
+    const card = this.productCards.nth(index);
+    await card.scrollIntoViewIfNeeded();
+    await card.hover();
+    await card.locator('xpath=.//div[contains(@class,"product-overlay")]//a[contains(@class,"add-to-cart")]').click();
   }
 }
